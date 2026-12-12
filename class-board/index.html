@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1학년 랄랄라 수업 보드</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js (외부 파일 없이 브라우저에서 크고 선명한 소리 생성) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 구글 폰트: Jua (초등학교 1학년에게 친근하고 가독성 좋은 둥근 폰트) & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'jua': ['Jua', 'sans-serif'],
+                        'sans': ['Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF7',
+                        softYellow: '#FEF08A',
+                        softBlue: '#BAE6FD',
+                        softGreen: '#BBF7D0',
+                        softPink: '#FBCFE8',
+                        softPurple: '#E9D5FF',
+                        cheekPink: '#FDA4AF',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FDE68A 2px, transparent 2px);
+            background-size: 28px 28px;
+            user-select: none; /* 터치/클릭 시 텍스트 드래그 방지 */
+        }
+        /* 메모장 텍스트 영역은 가독성을 위해 깔끔한 고딕체 혼용 */
+        .memo-font {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+        }
+        /* 둥근 버튼 입체감 효과 */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.12);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+        }
+        /* 캐릭터 둥실둥실 애니메이션 */
+        @keyframes floatChar {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatChar 2.8s ease-in-out infinite;
+        }
+        /* 뽑기 카드 등장 애니메이션 */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* 종 흔들림 애니메이션 */
+        @keyframes ringBell {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(18deg); }
+            40% { transform: rotate(-18deg); }
+            60% { transform: rotate(12deg); }
+            80% { transform: rotate(-12deg); }
+        }
+        .animate-ring {
+            animation: ringBell 0.6s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 overflow-x-hidden">
+
+    <!-- 상단 내비게이션 바 (4가지 보드 전환 + 전작귀 스타일 마스코트) -->
+    <header class="bg-white/95 backdrop-blur shadow-md border-b-4 border-pink-200 px-4 py-2.5 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- 타이틀 + 마스코트 아이콘 -->
+            <div class="flex items-center gap-3">
+                <!-- 전작귀 스타일 귀여운 마스코트 SVG -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 animate-float flex-shrink-0">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
+                        <!-- 귀/머리 장식 (새싹/리본 느낌) -->
+                        <path d="M50 18 C45 5, 32 8, 38 20 Z" fill="#86EFAC" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M50 18 C55 5, 68 8, 62 20 Z" fill="#86EFAC" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
+                        <!-- 동글동글 얼굴 -->
+                        <ellipse cx="50" cy="56" rx="38" ry="34" fill="#FFFBEB" stroke="#334155" stroke-width="4"/>
+                        <!-- 발그레한 볼터치 -->
+                        <ellipse cx="28" cy="60" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
+                        <ellipse cx="72" cy="60" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
+                        <!-- 초롱초롱 눈 -->
+                        <circle cx="35" cy="52" r="4.5" fill="#334155"/>
+                        <circle cx="33.5" cy="50.5" r="1.5" fill="#FFFFFF"/>
+                        <circle cx="65" cy="52" r="4.5" fill="#334155"/>
+                        <circle cx="63.5" cy="50.5" r="1.5" fill="#FFFFFF"/>
+                        <!-- 귀여운 고양이 입 (ω) -->
+                        <path d="M43 60 Q46.5 65 50 60 Q53.5 65 57 60" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-2xl sm:text-3xl text-pink-500 tracking-wide">우리 반 짝꿍 보드</h1>
+                        <span class="text-xl">💖</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 hidden sm:block">1학년 친구들과 함께하는 즐거운 교실!</p>
+                </div>
+            </div>
+
+            <!-- 탭 메뉴 버튼들 -->
+            <nav class="grid grid-cols-4 gap-2 w-full md:w-auto">
+                <button onclick="switchTab('timer')" id="tab-timer" class="tab-btn btn-3d bg-amber-300 text-slate-900 px-3 sm:px-5 py-2.5 rounded-2xl text-lg sm:text-xl flex items-center justify-center gap-1.5 border-2 border-amber-400">
+                    <span>⏰</span><span class="hidden sm:inline">타이머</span>
+                </button>
+                <button onclick="switchTab('picker')" id="tab-picker" class="tab-btn btn-3d bg-slate-100 text-slate-600 px-3 sm:px-5 py-2.5 rounded-2xl text-lg sm:text-xl flex items-center justify-center gap-1.5 border-2 border-slate-200 hover:bg-sky-100">
+                    <span>🎲</span><span class="hidden sm:inline">뽑기</span>
+                </button>
+                <button onclick="switchTab('memo')" id="tab-memo" class="tab-btn btn-3d bg-slate-100 text-slate-600 px-3 sm:px-5 py-2.5 rounded-2xl text-lg sm:text-xl flex items-center justify-center gap-1.5 border-2 border-slate-200 hover:bg-emerald-100">
+                    <span>📝</span><span class="hidden sm:inline">큰 메모</span>
+                </button>
+                <button onclick="switchTab('bell')" id="tab-bell" class="tab-btn btn-3d bg-slate-100 text-slate-600 px-3 sm:px-5 py-2.5 rounded-2xl text-lg sm:text-xl flex items-center justify-center gap-1.5 border-2 border-slate-200 hover:bg-pink-100">
+                    <span>🔔</span><span class="hidden sm:inline">수업 종</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main id="main-container" class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center transition-all duration-300">
+
+        <!-- ========================================== -->
+        <!-- 1. 타이머 보드 -->
+        <!-- ========================================== -->
+        <section id="board-timer" class="board-section bg-white rounded-[2.5rem] shadow-xl border-4 border-amber-300 p-6 sm:p-10 flex flex-col items-center justify-between min-h-[70vh] relative">
+            <div class="w-full flex flex-wrap justify-between items-center gap-3 mb-4">
+                <!-- 캐릭터 + 말풍선 -->
+                <div class="flex items-center gap-3">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 animate-float flex-shrink-0">
+                        <!-- 응원하는 짝꿍 캐릭터 -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <ellipse cx="50" cy="58" rx="36" ry="32" fill="#FEF08A" stroke="#334155" stroke-width="4"/>
+                            <!-- 머리 위 반짝 별 -->
+                            <polygon points="50,6 54,16 65,16 56,22 59,32 50,26 41,32 44,22 35,16 46,16" fill="#F472B6" stroke="#334155" stroke-width="2.5"/>
+                            <!-- 볼터치 -->
+                            <ellipse cx="29" cy="62" rx="6.5" ry="4" fill="#FB7185" opacity="0.75"/>
+                            <ellipse cx="71" cy="62" rx="6.5" ry="4" fill="#FB7185" opacity="0.75"/>
+                            <!-- 웃는 눈 (^ ^) -->
+                            <path d="M30 54 Q35 46 40 54" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M60 54 Q65 46 70 54" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                            <!-- 활짝 웃는 입 -->
+                            <path d="M43 62 Q50 72 57 62 Z" fill="#FB7185" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                            <!-- 만세하는 팔 -->
+                            <path d="M16 52 Q6 38 14 30" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M84 52 Q94 38 86 30" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="bg-amber-100 border-2 border-amber-300 text-amber-900 px-5 py-2.5 rounded-2xl rounded-bl-none text-lg sm:text-2xl shadow-sm">
+                        "시간 안에 멋지게 해보자! 아자아자! ✨"
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- 분:초 / 초 타이머 모드 전환 -->
+                    <div class="flex bg-amber-100 p-1 rounded-2xl border-2 border-amber-300 mr-1">
+                        <button onclick="setTimerDisplayMode('minsec')" id="mode-btn-minsec" class="px-3 py-1 rounded-xl text-base sm:text-lg bg-amber-400 text-slate-900 font-bold shadow-sm transition-all">분:초</button>
+                        <button onclick="setTimerDisplayMode('sec')" id="mode-btn-sec" class="px-3 py-1 rounded-xl text-base sm:text-lg text-amber-800 hover:bg-amber-200/70 transition-all">초 타이머</button>
+                    </div>
+                    <button onclick="addTime(60)" id="btn-add-60sec" class="hidden btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 px-4 py-2 rounded-2xl text-lg border-2 border-amber-300">+60초</button>
+                    <button onclick="addTime(60)" id="btn-add-1min" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 px-4 py-2 rounded-2xl text-lg border-2 border-amber-300">+1분</button>
+                    <button onclick="addTime(10)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 px-4 py-2 rounded-2xl text-lg border-2 border-amber-300">+10초</button>
+                </div>
+            </div>
+
+            <!-- 시각적 게이지 바 -->
+            <div class="w-full bg-amber-50 h-11 sm:h-14 rounded-full overflow-hidden border-4 border-amber-200 p-1.5 mb-4 shadow-inner">
+                <div id="timer-bar" class="bg-gradient-to-r from-emerald-400 via-amber-400 to-pink-400 h-full rounded-full transition-all duration-100" style="width: 100%;"></div>
+            </div>
+
+            <!-- 초대형 디지털 숫자 표시 -->
+            <div id="timer-display" class="tabular-nums text-[6.5rem] sm:text-[10rem] md:text-[11.5rem] leading-none text-slate-800 tracking-wider my-2 drop-shadow-sm flex items-baseline justify-center">
+                05:00
+            </div>
+
+            <!-- 빠른 시간 설정 버튼 -->
+            <div id="timer-preset-buttons" class="flex flex-wrap justify-center gap-3 my-5">
+                <button onclick="setTimer(1)" class="btn-3d bg-pink-100 hover:bg-pink-200 text-pink-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-pink-300">1분</button>
+                <button onclick="setTimer(3)" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-sky-300">3분</button>
+                <button onclick="setTimer(5)" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-emerald-300">5분</button>
+                <button onclick="setTimer(10)" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-purple-300">10분</button>
+                <button onclick="setTimer(20)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-amber-300">20분</button>
+            </div>
+
+            <!-- 시작 / 일시정지 / 초기화 컨트롤 -->
+            <div class="flex gap-4 w-full max-w-lg">
+                <button id="timer-toggle-btn" onclick="toggleTimer()" class="btn-3d flex-1 bg-emerald-400 hover:bg-emerald-500 text-white py-4 rounded-2xl text-2xl sm:text-3xl border-2 border-emerald-600">
+                    ▶ 시작하기
+                </button>
+                <button onclick="resetTimer()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-4 rounded-2xl text-2xl sm:text-3xl border-2 border-slate-300">
+                    🔄 다시
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. 뽑기 보드 (1인, 2인, 4인) -->
+        <!-- ========================================== -->
+        <section id="board-picker" class="board-section hidden bg-white rounded-[2.5rem] shadow-xl border-4 border-sky-300 p-6 sm:p-10 flex flex-col justify-between min-h-[70vh]">
+            <!-- 상단 설정 영역 -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 pb-5 border-b-2 border-dashed border-sky-200">
+                <div class="flex items-center gap-3">
+                    <!-- 두근두근 짝꿍 캐릭터 -->
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 animate-float flex-shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <ellipse cx="50" cy="56" rx="36" ry="33" fill="#E0F2FE" stroke="#334155" stroke-width="4"/>
+                            <!-- 토끼 귀 -->
+                            <path d="M35 26 C30 6, 44 6, 43 25" fill="#E0F2FE" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M65 26 C70 6, 56 6, 57 25" fill="#E0F2FE" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                            <!-- 볼터치 -->
+                            <ellipse cx="28" cy="60" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.85"/>
+                            <ellipse cx="72" cy="60" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.85"/>
+                            <!-- 반짝반짝 큰 눈 -->
+                            <circle cx="36" cy="52" r="5" fill="#334155"/>
+                            <circle cx="34.5" cy="50" r="2" fill="#FFFFFF"/>
+                            <circle cx="64" cy="52" r="5" fill="#334155"/>
+                            <circle cx="62.5" cy="50" r="2" fill="#FFFFFF"/>
+                            <!-- 기대하는 입 (o) -->
+                            <circle cx="50" cy="63" r="4.5" fill="#FB7185" stroke="#334155" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                    <button onclick="toggleRosterModal()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 px-4 py-2 rounded-2xl text-lg sm:text-xl border-2 border-sky-300 flex items-center gap-2">
+                        <span>⚙️ 우리 반 설정</span>
+                        <span id="student-count-badge" class="bg-white px-2.5 py-0.5 rounded-full text-sky-600 text-base border border-sky-200">25</span>
+                    </button>
+                </div>
+
+                <!-- 인원수 선택 버튼 (1인 / 2인 / 4인) -->
+                <div class="flex items-center gap-2 bg-sky-50 p-2 rounded-2xl border-2 border-sky-200">
+                    <span class="text-lg text-sky-800 px-2">뽑을 인원:</span>
+                    <button onclick="setPickMode(1)" id="pick-mode-1" class="pick-mode-btn btn-3d bg-sky-500 text-white px-5 py-2 rounded-xl text-xl border-2 border-sky-600">1명</button>
+                    <button onclick="setPickMode(2)" id="pick-mode-2" class="pick-mode-btn btn-3d bg-white text-sky-800 px-5 py-2 rounded-xl text-xl border-2 border-sky-200">2명</button>
+                    <button onclick="setPickMode(4)" id="pick-mode-4" class="pick-mode-btn btn-3d bg-white text-sky-800 px-5 py-2 rounded-xl text-xl border-2 border-sky-200">4명</button>
+                </div>
+            </div>
+
+            <!-- 뽑기 결과 카드 표시 영역 -->
+            <div id="picker-result-area" class="flex-1 flex items-center justify-center my-6">
+                <div class="text-center text-slate-500 bg-sky-50/70 border-4 border-dashed border-sky-200 rounded-3xl p-8 sm:p-12">
+                    <div class="text-7xl mb-4 animate-bounce">🎁</div>
+                    <p class="text-2xl sm:text-3xl text-sky-900">아래 버튼을 눌러 우리 반 친구를 뽑아보세요!</p>
+                </div>
+            </div>
+
+            <!-- 하단 실행 버튼 및 중복 제외 옵션 -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-sky-200">
+                <div class="flex items-center gap-3">
+                    <label class="flex items-center gap-2 cursor-pointer text-lg sm:text-xl bg-slate-100 px-4 py-2 rounded-xl">
+                        <input type="checkbox" id="exclude-picked" checked class="w-6 h-6 accent-sky-500 rounded">
+                        <span>뽑힌 친구 빼고 뽑기</span>
+                    </label>
+                    <button onclick="resetPickedHistory()" class="text-slate-500 hover:text-rose-500 underline text-lg px-2">
+                        기록 초기화 (<span id="remaining-count">25</span>명 남음)
+                    </button>
+                </div>
+
+                <button onclick="startPicking()" id="pick-action-btn" class="btn-3d w-full sm:w-auto bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white px-10 py-4 rounded-2xl text-2xl sm:text-3xl border-2 border-sky-700 shadow-lg">
+                    ✨ 두근두근 뽑기!
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. 큰 글씨 메모 보드 -->
+        <!-- ========================================== -->
+        <section id="board-memo" class="board-section hidden bg-white rounded-[2.5rem] shadow-xl border-4 border-emerald-300 p-6 sm:p-8 flex flex-col justify-between min-h-[70vh]">
+            <!-- 상단 도구 모음 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <!-- 메모장 똑똑이 캐릭터 -->
+                    <div class="w-14 h-14 animate-float flex-shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <ellipse cx="50" cy="58" rx="36" ry="32" fill="#D1FAE5" stroke="#334155" stroke-width="4"/>
+                            <!-- 머리 위 연필 장식 -->
+                            <rect x="44" y="10" width="12" height="18" rx="3" fill="#FBBF24" stroke="#334155" stroke-width="3"/>
+                            <polygon points="44,10 50,2 56,10" fill="#FDE68A" stroke="#334155" stroke-width="2.5"/>
+                            <!-- 볼터치 -->
+                            <ellipse cx="28" cy="62" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+                            <ellipse cx="72" cy="62" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+                            <!-- 눈 -->
+                            <circle cx="36" cy="54" r="4" fill="#334155"/>
+                            <circle cx="64" cy="54" r="4" fill="#334155"/>
+                            <!-- 미소 -->
+                            <path d="M44 63 Q50 68 56 63" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="bg-emerald-100 border-2 border-emerald-200 text-emerald-900 px-4 py-1.5 rounded-2xl rounded-bl-none text-xl">"칠판을 잘 보자! 👀"</span>
+                </div>
+                
+                <!-- 자주 쓰는 문구 스티커 (동적 렌더링 + 수정 버튼) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="quick-memo-buttons" class="flex flex-wrap gap-2">
+                        <!-- 자바스크립트에서 렌더링 -->
+                    </div>
+                    <button onclick="openQuickMemoModal()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-base sm:text-lg border border-slate-300" title="자주 쓰는 문구 편집">
+                        ⚙️ 문구 수정
+                    </button>
+                </div>
+
+                <!-- 글씨 크기 및 초기화 조절 -->
+                <div class="flex items-center gap-2">
+                    <button onclick="changeMemoSize(-8)" class="btn-3d bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-xl text-xl border border-slate-300" title="글씨 작게">가-</button>
+                    <button onclick="changeMemoSize(8)" class="btn-3d bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-xl text-xl border border-slate-300" title="글씨 크게">가+</button>
+                    <button onclick="clearMemo()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 px-4 py-1.5 rounded-xl text-lg border border-rose-300">지우기</button>
+                </div>
+            </div>
+
+            <!-- 초대형 메모 입력 영역 -->
+            <textarea id="memo-textarea" 
+                class="memo-font w-full flex-1 bg-emerald-50/70 border-4 border-emerald-200 rounded-3xl p-5 sm:px-8 sm:py-6 text-slate-800 focus:outline-none focus:border-emerald-400 resize-none leading-snug"
+                style="font-size: 56px;"
+                placeholder="여기에 안내할 내용을 크게 적어주세요!"></textarea>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. 수업시간 종 보드 (큰 소리, 3가지 종류) -->
+        <!-- ========================================== -->
+        <section id="board-bell" class="board-section hidden bg-white rounded-[2.5rem] shadow-xl border-4 border-pink-300 p-6 sm:p-10 flex flex-col justify-between min-h-[70vh]">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <!-- 귀 기울이는 짝꿍 캐릭터 -->
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 animate-float flex-shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <ellipse cx="50" cy="58" rx="36" ry="32" fill="#FCE7F3" stroke="#334155" stroke-width="4"/>
+                            <!-- 리본 장식 -->
+                            <path d="M50 26 L36 16 L36 32 Z" fill="#F472B6" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M50 26 L64 16 L64 32 Z" fill="#F472B6" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                            <circle cx="50" cy="25" r="4" fill="#FBCFE8" stroke="#334155" stroke-width="2.5"/>
+                            <!-- 볼터치 -->
+                            <ellipse cx="28" cy="62" rx="6.5" ry="4" fill="#FB7185" opacity="0.75"/>
+                            <ellipse cx="72" cy="62" rx="6.5" ry="4" fill="#FB7185" opacity="0.75"/>
+                            <!-- 눈 -->
+                            <circle cx="36" cy="54" r="4.5" fill="#334155"/>
+                            <circle cx="64" cy="54" r="4.5" fill="#334155"/>
+                            <!-- 귀여운 입 -->
+                            <path d="M43 62 Q46.5 67 50 62 Q53.5 67 57 62" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="bg-pink-100 border-2 border-pink-200 text-pink-900 px-4 py-1.5 rounded-2xl rounded-bl-none text-xl">"귀를 쫑긋! 무슨 소리일까? 🎵"</span>
+                </div>
+                
+                <!-- 음량 조절 슬라이더 -->
+                <div class="flex items-center gap-3 bg-pink-50 border-2 border-pink-200 px-4 py-2 rounded-2xl">
+                    <span class="text-xl text-pink-900">🔊 소리 크기:</span>
+                    <input type="range" id="bell-volume" min="0" max="100" value="95" class="w-32 sm:w-40 accent-pink-500 cursor-pointer">
+                    <span id="volume-label" class="text-lg w-12 text-right text-pink-900">95%</span>
+                </div>
+            </div>
+
+            <!-- 3가지 큰 종 버튼 카드 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 my-2">
+                <!-- 종 1: 학교 딩동댕 종 -->
+                <button onclick="playBell(1)" id="bell-btn-1" class="btn-3d bg-gradient-to-b from-amber-100 to-amber-200 hover:from-amber-200 hover:to-amber-300 border-4 border-amber-400 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 group">
+                    <div id="bell-icon-1" class="text-7xl sm:text-8xl transition-transform group-hover:scale-110">🏫</div>
+                    <div class="text-center">
+                        <h3 class="text-3xl sm:text-4xl text-amber-900 mb-2">딩동댕동 종</h3>
+                        <p class="text-lg sm:text-xl text-amber-800 bg-white/80 px-4 py-1 rounded-full">수업 시작 · 끝날 때</p>
+                    </div>
+                </button>
+
+                <!-- 종 2: 집중! 맑은 실로폰 차임 -->
+                <button onclick="playBell(2)" id="bell-btn-2" class="btn-3d bg-gradient-to-b from-sky-100 to-sky-200 hover:from-sky-200 hover:to-sky-300 border-4 border-sky-400 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 group">
+                    <div id="bell-icon-2" class="text-7xl sm:text-8xl transition-transform group-hover:scale-110">✨</div>
+                    <div class="text-center">
+                        <h3 class="text-3xl sm:text-4xl text-sky-900 mb-2">반짝 집중 종</h3>
+                        <p class="text-lg sm:text-xl text-sky-800 bg-white/80 px-4 py-1 rounded-full">선생님 보세요!</p>
+                    </div>
+                </button>
+
+                <!-- 종 3: 신나는 팡파르 / 칭찬 벨 -->
+                <button onclick="playBell(3)" id="bell-btn-3" class="btn-3d bg-gradient-to-b from-pink-100 to-pink-200 hover:from-pink-200 hover:to-pink-300 border-4 border-pink-400 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 group">
+                    <div id="bell-icon-3" class="text-7xl sm:text-8xl transition-transform group-hover:scale-110">🎉</div>
+                    <div class="text-center">
+                        <h3 class="text-3xl sm:text-4xl text-pink-900 mb-2">딩동! 정답 종</h3>
+                        <p class="text-lg sm:text-xl text-pink-800 bg-white/80 px-4 py-1 rounded-full">참 잘했어요! 칭찬할 때</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 모달: 우리 반 학생 명단 / 번호 설정 -->
+    <!-- ========================================== -->
+    <div id="roster-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border-4 border-sky-300 shadow-2xl">
+            <h2 class="text-2xl sm:text-3xl text-sky-800 mb-4 flex items-center gap-2">
+                <span>⚙️</span> 우리 반 학생 설정
+            </h2>
+            
+            <!-- 방식 선택 탭 -->
+            <div class="flex gap-2 mb-4">
+                <button onclick="setRosterType('number')" id="roster-type-number" class="flex-1 py-2 rounded-xl text-lg bg-sky-500 text-white">번호로 뽑기</button>
+                <button onclick="setRosterType('name')" id="roster-type-name" class="flex-1 py-2 rounded-xl text-lg bg-slate-100 text-slate-600">이름으로 뽑기</button>
+            </div>
+
+            <!-- 번호 설정 패널 -->
+            <div id="roster-panel-number" class="space-y-4">
+                <label class="block text-xl text-slate-700">우리 반은 몇 번까지 있나요?</label>
+                <div class="flex items-center gap-3">
+                    <input type="number" id="max-student-num" value="25" min="1" max="50" class="w-32 text-3xl text-center border-4 border-sky-200 rounded-2xl py-2">
+                    <span class="text-2xl">번까지</span>
+                </div>
+            </div>
+
+            <!-- 이름 입력 패널 -->
+            <div id="roster-panel-name" class="hidden space-y-2">
+                <label class="block text-lg text-slate-600">학생 이름을 쉼표(,)나 줄바꿈으로 적어주세요.</label>
+                <textarea id="student-names-input" rows="5" class="w-full border-4 border-sky-200 rounded-2xl p-3 text-xl memo-font" placeholder="김민준, 이서연, 박도윤, 최지우..."></textarea>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="toggleRosterModal()" class="btn-3d bg-slate-200 px-5 py-2.5 rounded-xl text-xl">취소</button>
+                <button onclick="saveRoster()" class="btn-3d bg-sky-500 text-white px-6 py-2.5 rounded-xl text-xl">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달: 자주 쓰는 문구 수정 -->
+    <!-- ========================================== -->
+    <div id="quick-memo-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 border-4 border-emerald-300 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl sm:text-3xl text-emerald-800 flex items-center gap-2">
+                    <span>✏️</span> 자주 쓰는 문구 꾸미기
+                </h2>
+                <button onclick="resetQuickMemos()" class="text-sm sm:text-base text-slate-500 hover:text-emerald-600 underline">
+                    기본 문구로 되돌리기
+                </button>
+            </div>
+            <p class="text-slate-600 text-base sm:text-lg mb-4">버튼 이름과 눌렀을 때 칠판에 크게 나올 문구를 자유롭게 적어주세요.</p>
+
+            <div id="quick-memo-edit-list" class="space-y-3">
+                <!-- 자바스크립트에서 입력 폼 동적 렌더링 -->
+            </div>
+
+            <!-- 새 문구 추가 버튼 -->
+            <button onclick="addQuickMemoItem()" class="btn-3d w-full mt-4 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-dashed border-emerald-400 py-3 rounded-2xl text-xl flex items-center justify-center gap-2">
+                <span>➕</span> 새 문구 추가하기
+            </button>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeQuickMemoModal()" class="btn-3d bg-slate-200 px-5 py-2.5 rounded-xl text-xl">취소</button>
+                <button onclick="saveQuickMemos()" class="btn-3d bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xl">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 알림 메시지 박스 (alert() 대체용 커스텀 모달) -->
+    <!-- ========================================== -->
+    <div id="custom-alert" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center border-4 border-amber-400 shadow-2xl animate-pop">
+            <div id="alert-emoji" class="text-7xl mb-4">⏰</div>
+            <h3 id="alert-title" class="text-3xl sm:text-4xl text-slate-800 mb-2">시간이 다 되었어요!</h3>
+            <p id="alert-desc" class="text-xl text-slate-600 mb-6">하던 활동을 멈추고 선생님을 봐주세요.</p>
+            <button onclick="closeCustomAlert()" class="btn-3d w-full bg-amber-400 hover:bg-amber-500 text-slate-900 py-3.5 rounded-2xl text-2xl border-2 border-amber-500">
+                네, 알겠습니다!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           0. 로컬 스토리지 저장/불러오기 헬퍼 & 탭 전환
+           ========================================================= */
+        const STORAGE_KEYS = {
+            ROSTER: 'grade1_board_roster_v1',
+            QUICK_MEMOS: 'grade1_board_quick_memos_v1',
+            VOLUME: 'grade1_board_volume_v1'
+        };
+
+        function saveToStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.warn('저장소 접근 제한:', e);
+            }
+        }
+
+        function loadFromStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        const tabTheme = {
+            timer:  { bg: 'bg-amber-300', border: 'border-amber-400', text: 'text-slate-900' },
+            picker: { bg: 'bg-sky-300',   border: 'border-sky-400',   text: 'text-slate-900' },
+            memo:   { bg: 'bg-emerald-300', border: 'border-emerald-400', text: 'text-slate-900' },
+            bell:   { bg: 'bg-pink-300',  border: 'border-pink-400',  text: 'text-slate-900' }
+        };
+
+        function switchTab(tabName) {
+            // 모든 보드 숨기기
+            document.querySelectorAll('.board-section').forEach(sec => sec.classList.add('hidden'));
+            // 선택한 보드 보이기
+            const activeBoard = document.getElementById(`board-${tabName}`);
+            if (activeBoard) activeBoard.classList.remove('hidden');
+
+            // 큰 메모 탭일 때 PC 화면에 맞춰 가로로 더 넓게 확장
+            const mainContainer = document.getElementById('main-container');
+            if (mainContainer) {
+                if (tabName === 'memo') {
+                    mainContainer.classList.remove('max-w-6xl');
+                    mainContainer.classList.add('max-w-[95vw]');
+                } else {
+                    mainContainer.classList.remove('max-w-[95vw]');
+                    mainContainer.classList.add('max-w-6xl');
+                }
+            }
+
+            // 모든 탭 버튼 초기화
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-300', 'border-amber-400', 'bg-sky-300', 'border-sky-400', 'bg-emerald-300', 'border-emerald-400', 'bg-pink-300', 'border-pink-400', 'text-slate-900');
+                btn.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+            });
+
+            // 선택한 탭 강조
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            const theme = tabTheme[tabName];
+            if (activeBtn && theme) {
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-200');
+                activeBtn.classList.add(theme.bg, theme.border, theme.text);
+            }
+        }
+
+        function showCustomAlert(emoji, title, desc) {
+            document.getElementById('alert-emoji').textContent = emoji;
+            document.getElementById('alert-title').textContent = title;
+            document.getElementById('alert-desc').textContent = desc;
+            const modal = document.getElementById('custom-alert');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomAlert() {
+            const modal = document.getElementById('custom-alert');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =========================================================
+           1. 타이머 기능 (분:초 모드 & 초 타이머 모드 지원)
+           ========================================================= */
+        let totalMilliseconds = 300000; // 기본 5분 (300초)
+        let remainingMilliseconds = 300000;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let lastTickTime = null;
+        let timerDisplayMode = 'minsec'; // 'minsec' (분:초) 또는 'sec' (초 타이머)
+
+        function setTimerDisplayMode(mode) {
+            timerDisplayMode = mode;
+            const minsecBtn = document.getElementById('mode-btn-minsec');
+            const secBtn = document.getElementById('mode-btn-sec');
+            const presetContainer = document.getElementById('timer-preset-buttons');
+            const add60SecBtn = document.getElementById('btn-add-60sec');
+            const add1MinBtn = document.getElementById('btn-add-1min');
+
+            if (mode === 'minsec') {
+                minsecBtn.className = 'px-3 py-1 rounded-xl text-base sm:text-lg bg-amber-400 text-slate-900 font-bold shadow-sm transition-all';
+                secBtn.className = 'px-3 py-1 rounded-xl text-base sm:text-lg text-amber-800 hover:bg-amber-200/70 transition-all';
+                if (add60SecBtn) add60SecBtn.classList.add('hidden');
+                if (add1MinBtn) add1MinBtn.classList.remove('hidden');
+                presetContainer.innerHTML = `
+                    <button onclick="setTimer(1)" class="btn-3d bg-pink-100 hover:bg-pink-200 text-pink-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-pink-300">1분</button>
+                    <button onclick="setTimer(3)" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-sky-300">3분</button>
+                    <button onclick="setTimer(5)" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-emerald-300">5분</button>
+                    <button onclick="setTimer(10)" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-purple-300">10분</button>
+                    <button onclick="setTimer(20)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-amber-300">20분</button>
+                `;
+            } else {
+                secBtn.className = 'px-3 py-1 rounded-xl text-base sm:text-lg bg-amber-400 text-slate-900 font-bold shadow-sm transition-all';
+                minsecBtn.className = 'px-3 py-1 rounded-xl text-base sm:text-lg text-amber-800 hover:bg-amber-200/70 transition-all';
+                if (add60SecBtn) add60SecBtn.classList.remove('hidden');
+                if (add1MinBtn) add1MinBtn.classList.add('hidden');
+                presetContainer.innerHTML = `
+                    <button onclick="setTimerSeconds(30)" class="btn-3d bg-pink-100 hover:bg-pink-200 text-pink-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-pink-300">30초</button>
+                    <button onclick="setTimerSeconds(60)" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-sky-300">60초 (1분)</button>
+                    <button onclick="setTimerSeconds(180)" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-emerald-300">180초 (3분)</button>
+                    <button onclick="setTimerSeconds(300)" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-purple-300">300초 (5분)</button>
+                    <button onclick="setTimerSeconds(360)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 px-5 py-2.5 rounded-2xl text-xl border-2 border-amber-300">360초 (6분)</button>
+                `;
+            }
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            const isUnderTenSec = remainingMilliseconds <= 10000 && remainingMilliseconds > 0;
+
+            if (display) {
+                if (isUnderTenSec) {
+                    display.classList.add('text-rose-500');
+                    display.classList.remove('text-slate-800');
+                } else {
+                    display.classList.remove('text-rose-500');
+                    display.classList.add('text-slate-800');
+                }
+
+                if (timerDisplayMode === 'minsec') {
+                    const totalSecs = Math.ceil(remainingMilliseconds / 1000);
+                    const mins = Math.floor(totalSecs / 60);
+                    const secs = totalSecs % 60;
+                    display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                } else {
+                    // 초 타이머 모드: 정수 초 + 빠르게 움직이는 0.01초(센티초) 표시 (흔들림 방지를 위한 고정 폭 적용)
+                    const wholeSecs = Math.floor(remainingMilliseconds / 1000);
+                    const centiSecs = Math.floor((remainingMilliseconds % 1000) / 10);
+                    display.innerHTML = `
+                        <span class="inline-block text-right">${wholeSecs}</span><span class="inline-block w-[2.3ch] text-left text-[4rem] sm:text-[6rem] md:text-[7rem] ml-1 opacity-85">.${String(centiSecs).padStart(2, '0')}</span><span class="text-4xl sm:text-6xl ml-2">초</span>
+                    `;
+                }
+            }
+
+            const bar = document.getElementById('timer-bar');
+            if (bar) {
+                const percent = totalMilliseconds > 0 ? Math.max(0, Math.min(100, (remainingMilliseconds / totalMilliseconds) * 100)) : 0;
+                bar.style.width = `${percent}%`;
+            }
+        }
+
+        function setTimer(minutes) {
+            pauseTimer();
+            totalMilliseconds = minutes * 60 * 1000;
+            remainingMilliseconds = totalMilliseconds;
+            updateTimerDisplay();
+        }
+
+        function setTimerSeconds(seconds) {
+            pauseTimer();
+            totalMilliseconds = seconds * 1000;
+            remainingMilliseconds = totalMilliseconds;
+            updateTimerDisplay();
+        }
+
+        function addTime(seconds) {
+            remainingMilliseconds += seconds * 1000;
+            if (remainingMilliseconds > totalMilliseconds) {
+                totalMilliseconds = remainingMilliseconds;
+            }
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (remainingMilliseconds <= 0) return;
+            isTimerRunning = true;
+            lastTickTime = performance.now();
+            const btn = document.getElementById('timer-toggle-btn');
+            btn.textContent = '⏸ 잠깐 멈춤';
+            btn.classList.remove('bg-emerald-400', 'hover:bg-emerald-500', 'border-emerald-600');
+            btn.classList.add('bg-amber-400', 'hover:bg-amber-500', 'border-amber-600');
+
+            // 30ms 간격으로 업데이트하여 초 타이머의 소수점 초가 빠르게 움직이도록 구현
+            timerInterval = setInterval(() => {
+                const now = performance.now();
+                const delta = now - lastTickTime;
+                lastTickTime = now;
+
+                remainingMilliseconds = Math.max(0, remainingMilliseconds - delta);
+                updateTimerDisplay();
+
+                if (remainingMilliseconds <= 0) {
+                    pauseTimer();
+                    playBell(1);
+                    showCustomAlert('⏰', '시간이 다 되었어요!', '하던 활동을 멈추고 선생님을 봐주세요.');
+                }
+            }, 30);
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            const btn = document.getElementById('timer-toggle-btn');
+            if (btn) {
+                btn.textContent = '▶ 시작하기';
+                btn.classList.remove('bg-amber-400', 'hover:bg-amber-500', 'border-amber-600');
+                btn.classList.add('bg-emerald-400', 'hover:bg-emerald-500', 'border-emerald-600');
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            remainingMilliseconds = totalMilliseconds;
+            updateTimerDisplay();
+        }
+
+        /* =========================================================
+           2. 뽑기 기능 (1인 / 2인 / 4인)
+           ========================================================= */
+        const savedRoster = loadFromStorage(STORAGE_KEYS.ROSTER, {
+            rosterType: 'number',
+            maxStudentNum: 25,
+            studentNames: []
+        });
+
+        let rosterType = savedRoster.rosterType || 'number'; // 'number' 또는 'name'
+        let maxStudentNum = savedRoster.maxStudentNum || 25;
+        let studentNames = Array.isArray(savedRoster.studentNames) ? savedRoster.studentNames : [];
+        let pickedHistory = [];
+        let pickCount = 1;
+        let isPicking = false;
+
+        function getStudentPool() {
+            if (rosterType === 'number') {
+                return Array.from({ length: maxStudentNum }, (_, i) => `${i + 1}번`);
+            }
+            return studentNames.length > 0 ? studentNames : ['1번', '2번', '3번'];
+        }
+
+        function updateRemainingCount() {
+            const pool = getStudentPool();
+            const exclude = document.getElementById('exclude-picked')?.checked;
+            const available = exclude ? pool.filter(s => !pickedHistory.includes(s)) : pool;
+            const remEl = document.getElementById('remaining-count');
+            const badgeEl = document.getElementById('student-count-badge');
+            if (remEl) remEl.textContent = available.length;
+            if (badgeEl) badgeEl.textContent = pool.length;
+        }
+
+        function setPickMode(count) {
+            pickCount = count;
+            [1, 2, 4].forEach(n => {
+                const btn = document.getElementById(`pick-mode-${n}`);
+                if (!btn) return;
+                if (n === count) {
+                    btn.classList.remove('bg-white', 'text-sky-800', 'border-sky-200');
+                    btn.classList.add('bg-sky-500', 'text-white', 'border-sky-600');
+                } else {
+                    btn.classList.remove('bg-sky-500', 'text-white', 'border-sky-600');
+                    btn.classList.add('bg-white', 'text-sky-800', 'border-sky-200');
+                }
+            });
+        }
+
+        function startPicking() {
+            if (isPicking) return;
+            const pool = getStudentPool();
+            const exclude = document.getElementById('exclude-picked').checked;
+            let candidates = exclude ? pool.filter(s => !pickedHistory.includes(s)) : [...pool];
+
+            if (candidates.length < pickCount) {
+                showCustomAlert('🎲', '남은 친구가 부족해요!', '모든 친구가 한 번씩 뽑혔어요. [기록 초기화]를 눌러 다시 시작할까요?');
+                return;
+            }
+
+            isPicking = true;
+            const resultArea = document.getElementById('picker-result-area');
+            let ticks = 0;
+
+            const shuffleInterval = setInterval(() => {
+                ticks++;
+                const tempShuffled = [...candidates].sort(() => Math.random() - 0.5).slice(0, pickCount);
+                renderPickedCards(tempShuffled, false);
+
+                if (ticks >= 12) {
+                    clearInterval(shuffleInterval);
+                    const finalPicked = [...candidates].sort(() => Math.random() - 0.5).slice(0, pickCount);
+                    if (exclude) {
+                        pickedHistory.push(...finalPicked);
+                    }
+                    updateRemainingCount();
+                    renderPickedCards(finalPicked, true);
+                    playBell(3);
+                    isPicking = false;
+                }
+            }, 80);
+        }
+
+        function renderPickedCards(items, isFinal) {
+            const resultArea = document.getElementById('picker-result-area');
+            const gridClass = items.length === 1 ? 'grid-cols-1 max-w-md' : (items.length === 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-2xl' : 'grid-cols-2 sm:grid-cols-4 max-w-4xl');
+            const textClass = items.length === 1 ? 'text-6xl sm:text-8xl py-12' : (items.length === 2 ? 'text-5xl sm:text-6xl py-10' : 'text-3xl sm:text-5xl py-8');
+            const cardColors = [
+                'from-amber-100 to-amber-200 border-amber-400 text-amber-900',
+                'from-pink-100 to-pink-200 border-pink-400 text-pink-900',
+                'from-sky-100 to-sky-200 border-sky-400 text-sky-900',
+                'from-emerald-100 to-emerald-200 border-emerald-400 text-emerald-900'
+            ];
+
+            resultArea.innerHTML = `
+                <div class="grid ${gridClass} gap-4 sm:gap-6 w-full px-2">
+                    ${items.map((name, idx) => `
+                        <div class="${isFinal ? 'animate-pop' : ''} bg-gradient-to-b ${cardColors[idx % cardColors.length]} border-4 rounded-3xl ${textClass} px-4 text-center shadow-lg flex flex-col items-center justify-center gap-2">
+                            <span class="text-3xl sm:text-4xl">${isFinal ? '🎉' : '🎲'}</span>
+                            <span class="break-keep">${name}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function resetPickedHistory() {
+            pickedHistory = [];
+            updateRemainingCount();
+            document.getElementById('picker-result-area').innerHTML = `
+                <div class="text-center text-slate-500 bg-sky-50/70 border-4 border-dashed border-sky-200 rounded-3xl p-8 sm:p-12">
+                    <div class="text-7xl mb-4 animate-bounce">🎁</div>
+                    <p class="text-2xl sm:text-3xl text-sky-900">기록이 초기화되었어요! 다시 뽑아보세요!</p>
+                </div>
+            `;
+        }
+
+        // 우리 반 설정 모달
+        function toggleRosterModal() {
+            const modal = document.getElementById('roster-modal');
+            if (modal.classList.contains('hidden')) {
+                // 모달 열 때 현재 저장된 값 반영
+                document.getElementById('max-student-num').value = maxStudentNum;
+                document.getElementById('student-names-input').value = studentNames.join(', ');
+                setRosterType(rosterType);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function setRosterType(type) {
+            rosterType = type;
+            const numBtn = document.getElementById('roster-type-number');
+            const nameBtn = document.getElementById('roster-type-name');
+            const numPanel = document.getElementById('roster-panel-number');
+            const namePanel = document.getElementById('roster-panel-name');
+
+            if (type === 'number') {
+                numBtn.className = 'flex-1 py-2 rounded-xl text-lg bg-sky-500 text-white';
+                nameBtn.className = 'flex-1 py-2 rounded-xl text-lg bg-slate-100 text-slate-600';
+                numPanel.classList.remove('hidden');
+                namePanel.classList.add('hidden');
+            } else {
+                nameBtn.className = 'flex-1 py-2 rounded-xl text-lg bg-sky-500 text-white';
+                numBtn.className = 'flex-1 py-2 rounded-xl text-lg bg-slate-100 text-slate-600';
+                namePanel.classList.remove('hidden');
+                numPanel.classList.add('hidden');
+            }
+        }
+
+        function saveRoster() {
+            if (rosterType === 'number') {
+                const val = parseInt(document.getElementById('max-student-num').value, 10);
+                maxStudentNum = (val && val > 0 && val <= 100) ? val : 25;
+            } else {
+                const raw = document.getElementById('student-names-input').value;
+                const parsed = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                if (parsed.length === 0) {
+                    showCustomAlert('📝', '이름을 입력해주세요!', '최소 1명 이상의 학생 이름을 적어야 합니다.');
+                    return;
+                }
+                studentNames = parsed;
+            }
+            saveToStorage(STORAGE_KEYS.ROSTER, {
+                rosterType,
+                maxStudentNum,
+                studentNames
+            });
+            pickedHistory = [];
+            updateRemainingCount();
+            toggleRosterModal();
+        }
+
+        document.getElementById('exclude-picked')?.addEventListener('change', updateRemainingCount);
+
+        /* =========================================================
+           3. 큰 글씨 메모 기능 (자주 쓰는 문구 사용자 정의 포함)
+           ========================================================= */
+        let currentMemoSize = 56;
+
+        const defaultQuickMemos = [
+            { label: '바른 자세', text: '📢 바른 자세로 앉아요!', color: 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300' },
+            { label: '준비물', text: '✏️ 준비물: 연필, 지우개, 색연필', color: 'bg-sky-100 hover:bg-sky-200 text-sky-900 border-sky-300' },
+            { label: '조용히', text: '🤫 조용히 활동을 해요', color: 'bg-pink-100 hover:bg-pink-200 text-pink-900 border-pink-300' },
+            { label: '하교 준비', text: '🎒 알림장 쓰고 가방 싸기!', color: 'bg-purple-100 hover:bg-purple-200 text-purple-900 border-purple-300' }
+        ];
+
+        const quickMemoColors = [
+            'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300',
+            'bg-sky-100 hover:bg-sky-200 text-sky-900 border-sky-300',
+            'bg-pink-100 hover:bg-pink-200 text-pink-900 border-pink-300',
+            'bg-purple-100 hover:bg-purple-200 text-purple-900 border-purple-300',
+            'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-emerald-300',
+            'bg-orange-100 hover:bg-orange-200 text-orange-900 border-orange-300'
+        ];
+
+        let quickMemos = loadFromStorage(STORAGE_KEYS.QUICK_MEMOS, JSON.parse(JSON.stringify(defaultQuickMemos)));
+        let tempQuickMemos = [];
+
+        function renderQuickMemoButtons() {
+            const container = document.getElementById('quick-memo-buttons');
+            if (!container) return;
+            container.innerHTML = quickMemos.map((item, idx) => `
+                <button onclick="insertQuickMemoByIndex(${idx})" class="btn-3d ${item.color || quickMemoColors[idx % quickMemoColors.length]} px-3 py-1.5 rounded-xl text-base sm:text-lg border">
+                    ${item.label}
+                </button>
+            `).join('');
+        }
+
+        function insertQuickMemoByIndex(idx) {
+            if (quickMemos[idx]) {
+                insertQuickMemo(quickMemos[idx].text);
+            }
+        }
+
+        function syncTempQuickMemosFromDOM() {
+            for (let i = 0; i < tempQuickMemos.length; i++) {
+                const labelEl = document.getElementById(`qm-label-${i}`);
+                const textEl = document.getElementById(`qm-text-${i}`);
+                if (labelEl) tempQuickMemos[i].label = labelEl.value;
+                if (textEl) tempQuickMemos[i].text = textEl.value;
+            }
+        }
+
+        function renderQuickMemoEditList() {
+            const editList = document.getElementById('quick-memo-edit-list');
+            editList.innerHTML = tempQuickMemos.map((item, idx) => `
+                <div class="bg-emerald-50/70 p-3.5 rounded-2xl border-2 border-emerald-200 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+                    <div class="sm:w-1/3">
+                        <label class="block text-xs text-emerald-800 mb-1">버튼 이름 (${idx + 1}번)</label>
+                        <input type="text" id="qm-label-${idx}" value="${item.label.replace(/"/g, '&quot;')}" 
+                            class="w-full border-2 border-emerald-300 rounded-xl px-3 py-1.5 text-lg bg-white focus:outline-none focus:border-emerald-500" placeholder="예: 급식 줄">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs text-emerald-800 mb-1">칠판에 입력될 문구</label>
+                        <input type="text" id="qm-text-${idx}" value="${item.text.replace(/"/g, '&quot;')}" 
+                            class="w-full border-2 border-emerald-300 rounded-xl px-3 py-1.5 text-lg memo-font bg-white focus:outline-none focus:border-emerald-500" placeholder="예: 🍚 손 씻고 차례대로 줄 서요!">
+                    </div>
+                    ${tempQuickMemos.length > 1 ? `
+                        <button onclick="removeQuickMemoItem(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-700 border-2 border-rose-300 px-3 py-1.5 rounded-xl text-base self-end sm:self-auto" title="이 문구 삭제">
+                            🗑️ 삭제
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function addQuickMemoItem() {
+            syncTempQuickMemosFromDOM();
+            const nextColor = quickMemoColors[tempQuickMemos.length % quickMemoColors.length];
+            tempQuickMemos.push({ label: '', text: '', color: nextColor });
+            renderQuickMemoEditList();
+            // 새로 추가된 입력칸으로 스크롤 및 포커스
+            const newIdx = tempQuickMemos.length - 1;
+            const newInput = document.getElementById(`qm-label-${newIdx}`);
+            if (newInput) {
+                newInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                newInput.focus();
+            }
+        }
+
+        function removeQuickMemoItem(idx) {
+            syncTempQuickMemosFromDOM();
+            tempQuickMemos.splice(idx, 1);
+            renderQuickMemoEditList();
+        }
+
+        function openQuickMemoModal() {
+            tempQuickMemos = JSON.parse(JSON.stringify(quickMemos));
+            renderQuickMemoEditList();
+
+            const modal = document.getElementById('quick-memo-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQuickMemoModal() {
+            const modal = document.getElementById('quick-memo-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveQuickMemos() {
+            syncTempQuickMemosFromDOM();
+            quickMemos = tempQuickMemos
+                .filter(item => item.label.trim() !== '' || item.text.trim() !== '')
+                .map((item, idx) => ({
+                    label: item.label.trim() || `문구 ${idx + 1}`,
+                    text: item.text.trim() || item.label.trim(),
+                    color: item.color || quickMemoColors[idx % quickMemoColors.length]
+                }));
+
+            if (quickMemos.length === 0) {
+                quickMemos = JSON.parse(JSON.stringify(defaultQuickMemos));
+            }
+            saveToStorage(STORAGE_KEYS.QUICK_MEMOS, quickMemos);
+            renderQuickMemoButtons();
+            closeQuickMemoModal();
+        }
+
+        function resetQuickMemos() {
+            tempQuickMemos = JSON.parse(JSON.stringify(defaultQuickMemos));
+            renderQuickMemoEditList();
+        }
+
+        function changeMemoSize(delta) {
+            currentMemoSize = Math.max(24, Math.min(120, currentMemoSize + delta));
+            document.getElementById('memo-textarea').style.fontSize = `${currentMemoSize}px`;
+        }
+
+        function insertQuickMemo(text) {
+            const textarea = document.getElementById('memo-textarea');
+            if (textarea.value.trim() !== '') {
+                textarea.value += '\n' + text;
+            } else {
+                textarea.value = text;
+            }
+            textarea.focus();
+        }
+
+        function clearMemo() {
+            document.getElementById('memo-textarea').value = '';
+            document.getElementById('memo-textarea').focus();
+        }
+
+        /* =========================================================
+           4. 수업시간 종 (큰 소리, 3가지 종류 - Tone.js 합성음)
+           ========================================================= */
+        const volumeSlider = document.getElementById('bell-volume');
+        const savedVolume = loadFromStorage(STORAGE_KEYS.VOLUME, 95);
+        volumeSlider.value = savedVolume;
+        document.getElementById('volume-label').textContent = `${savedVolume}%`;
+
+        volumeSlider.addEventListener('input', (e) => {
+            document.getElementById('volume-label').textContent = `${e.target.value}%`;
+            saveToStorage(STORAGE_KEYS.VOLUME, parseInt(e.target.value, 10));
+        });
+
+        function getGainValue() {
+            const val = parseInt(volumeSlider.value);
+            if (val === 0) return -60;
+            // 교실에서 크게 들리도록 데시벨 부스트 (-20dB ~ +6dB)
+            return ((val / 100) * 26) - 20;
+        }
+
+        function animateBellIcon(num) {
+            const icon = document.getElementById(`bell-icon-${num}`);
+            if (!icon) return;
+            icon.classList.remove('animate-ring');
+            void icon.offsetWidth; // 리플로우 트리거
+            icon.classList.add('animate-ring');
+        }
+
+        async function playBell(type) {
+            await Tone.start();
+            animateBellIcon(type);
+
+            const vol = new Tone.Volume(getGainValue()).toDestination();
+            const now = Tone.now();
+
+            if (type === 1) {
+                // 1번 종: 한국 학교 전통 딩-동-댕-동 (웨스트민스터 차임: F4 - A4 - G4 - C4)
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.8, sustain: 0.2, release: 1.5 }
+                }).connect(vol);
+
+                synth.triggerAttackRelease(["F4", "F5"], "0.5", now);
+                synth.triggerAttackRelease(["A4", "A5"], "0.5", now + 0.55);
+                synth.triggerAttackRelease(["G4", "G5"], "0.5", now + 1.1);
+                synth.triggerAttackRelease(["C4", "C5"], "1.2", now + 1.65);
+
+            } else if (type === 2) {
+                // 2번 종: 반짝 집중 종 (맑고 높은 실로폰/오르골 아르페지오)
+                const bellSynth = new Tone.PolySynth(Tone.FMSynth, {
+                    harmonicity: 3.01,
+                    modulationIndex: 10,
+                    envelope: { attack: 0.01, decay: 0.6, sustain: 0.1, release: 1.2 }
+                }).connect(vol);
+
+                const notes = ["C6", "E6", "G6", "C7"];
+                notes.forEach((note, idx) => {
+                    bellSynth.triggerAttackRelease(note, "0.4", now + idx * 0.14);
+                });
+
+            } else if (type === 3) {
+                // 3번 종: 딩동! 정답 및 칭찬 팡파르 종
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.3, sustain: 0.2, release: 0.8 }
+                }).connect(vol);
+
+                // 경쾌한 딩-동-댕! 화음
+                synth.triggerAttackRelease(["C5", "E5"], "0.2", now);
+                synth.triggerAttackRelease(["E5", "G5"], "0.2", now + 0.18);
+                synth.triggerAttackRelease(["G5", "C6", "E6"], "0.8", now + 0.36);
+            }
+        }
+
+        // 초기 화면 설정
+        window.onload = () => {
+            updateTimerDisplay();
+            updateRemainingCount();
+            renderQuickMemoButtons();
+        };
+    </script>
+</body>
+</html>
