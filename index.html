@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>초단위 타이머</title>
+<style>
+  :root {
+    --bg: #fff6ea;
+    --card: #ffffff;
+    --text: #3a3330;
+    --muted: #9a8f88;
+    --accent: #ff9f5a;
+    --accent-hover: #f08540;
+    --border: #f0e6d8;
+    --shadow: 0 10px 30px rgba(120, 90, 50, 0.12);
+    --char-main: #ffc65c;
+    --char-inner: #ffe2a6;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    font-family: -apple-system, "Segoe UI", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--text);
+    padding: 24px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 32px;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* ---------- 캐릭터 ---------- */
+  .character-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .character {
+    position: relative;
+    width: 140px;
+    height: 140px;
+  }
+
+  .ear {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    background: var(--char-main);
+    border-radius: 50%;
+    top: -12px;
+    z-index: 0;
+  }
+
+  .ear::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--char-inner);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .ear.left { left: -4px; }
+  .ear.right { right: -4px; }
+
+  .head {
+    position: absolute;
+    inset: 0;
+    background: var(--char-main);
+    border-radius: 50%;
+    box-shadow: inset 0 -12px 18px rgba(150, 100, 30, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .eyes {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+
+  .eye {
+    width: 16px;
+    height: 16px;
+    background: #39302a;
+    border-radius: 50%;
+    position: relative;
+    animation: blink 4.5s infinite;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .eye::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #fff;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+  }
+
+  .blush {
+    position: absolute;
+    top: 64%;
+    display: flex;
+    gap: 70px;
+  }
+
+  .blush span {
+    width: 14px;
+    height: 8px;
+    background: #ff9f8a;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .mouth {
+    width: 22px;
+    height: 11px;
+    border-radius: 0 0 22px 22px;
+    background: #39302a;
+    margin-top: 4px;
+    transition: all 0.25s ease;
+  }
+
+  @keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  .character.running .head {
+    animation: bounce 0.9s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  .character.done .head {
+    animation: shake 0.35s ease-in-out 3;
+  }
+
+  .character.done .eye {
+    animation: none;
+    transform: scale(1.3);
+  }
+
+  .character.done .mouth {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+
+  /* ---------- 탭 ---------- */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 6px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .panel {
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  /* ---------- 시간 표시 ---------- */
+  .display-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    margin: 4px 0 26px;
+  }
+
+  .main-time,
+  .sub-time {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main-time {
+    font-size: clamp(64px, 16vw, 144px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .sub-time {
+    font-size: clamp(32px, 8vw, 66px);
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .main-time.done,
+  .sub-time.done {
+    color: var(--accent-hover);
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  button.action {
+    flex: 1;
+    padding: 12px 0;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  button.action:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    background: #e4d8c6;
+  }
+
+  .setup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .setup input {
+    width: 60px;
+    text-align: center;
+    font-size: 16px;
+    padding: 8px 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .setup span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+
+    <div class="character-wrap">
+      <div class="character" id="character">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="head">
+          <div class="eyes">
+            <div class="eye"></div>
+            <div class="eye"></div>
+          </div>
+          <div class="mouth"></div>
+          <div class="blush"><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-target="stopwatch">스톱워치</button>
+      <button class="tab-btn" data-target="countdown">카운트다운</button>
+    </div>
+
+    <!-- 스톱워치 -->
+    <div class="panel active" id="stopwatch">
+      <div class="display-wrap">
+        <div class="main-time" id="sw-main">00:00</div>
+        <div class="sub-time" id="sw-sub">.00</div>
+      </div>
+      <div class="controls">
+        <button class="action btn-primary" id="sw-start">시작</button>
+        <button class="action btn-secondary" id="sw-stop">정지</button>
+        <button class="action btn-secondary" id="sw-reset">리셋</button>
+      </div>
+    </div>
+
+    <!-- 카운트다운 -->
+    <div class="panel" id="countdown">
+      <div class="setup">
+        <input type="number" id="cd-min" min="0" value="0">
+        <span>분</span>
+        <input type="number" id="cd-sec" min="0" max="59" value="30">
+        <span>초</span>
+      </div>
+      <div class="display-wrap">
+        <div class="main-time" id="cd-main">00:30</div>
+        <div class="sub-time" id="cd-sub">.00</div>
+      </div>
+      <div class="controls">
+        <button class="action btn-primary" id="cd-start">시작</button>
+        <button class="action btn-secondary" id="cd-stop">정지</button>
+        <button class="action btn-secondary" id="cd-reset">리셋</button>
+      </div>
+      <div class="hint">시간을 입력한 뒤 시작을 누르세요</div>
+    </div>
+  </div>
+
+<script>
+  const character = document.getElementById("character");
+
+  function setCharacterState(state) {
+    character.classList.remove("running", "done");
+    if (state) character.classList.add(state);
+  }
+
+  function pad2(n) {
+    return String(Math.floor(n)).padStart(2, "0");
+  }
+
+  function formatMain(totalMs) {
+    const totalSec = Math.floor(totalMs / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${pad2(m)}:${pad2(s)}`;
+  }
+
+  function formatSub(totalMs) {
+    const cs = Math.floor((totalMs % 1000) / 10);
+    return `.${pad2(cs)}`;
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+    } catch (e) {
+      // Web Audio 미지원 환경은 무시
+    }
+  }
+
+  // ---------- 탭 전환 ----------
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".panel");
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach(b => b.classList.remove("active"));
+      panels.forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.target).classList.add("active");
+      setCharacterState(null);
+    });
+  });
+
+  // ---------- 스톱워치 ----------
+  const swMain = document.getElementById("sw-main");
+  const swSub = document.getElementById("sw-sub");
+  const swStart = document.getElementById("sw-start");
+  const swStop = document.getElementById("sw-stop");
+  const swReset = document.getElementById("sw-reset");
+
+  let swElapsedMs = 0;
+  let swStartedAt = null;
+  let swTimer = null;
+
+  function swRender() {
+    const current = swStartedAt ? swElapsedMs + (Date.now() - swStartedAt) : swElapsedMs;
+    swMain.textContent = formatMain(current);
+    swSub.textContent = formatSub(current);
+  }
+
+  swStart.addEventListener("click", () => {
+    if (swTimer) return;
+    swStartedAt = Date.now();
+    swTimer = setInterval(swRender, 30);
+    setCharacterState("running");
+  });
+
+  swStop.addEventListener("click", () => {
+    if (!swTimer) return;
+    swElapsedMs += Date.now() - swStartedAt;
+    swStartedAt = null;
+    clearInterval(swTimer);
+    swTimer = null;
+    setCharacterState(null);
+  });
+
+  swReset.addEventListener("click", () => {
+    clearInterval(swTimer);
+    swTimer = null;
+    swStartedAt = null;
+    swElapsedMs = 0;
+    swRender();
+    setCharacterState(null);
+  });
+
+  // ---------- 카운트다운 ----------
+  const cdMain = document.getElementById("cd-main");
+  const cdSub = document.getElementById("cd-sub");
+  const cdMinInput = document.getElementById("cd-min");
+  const cdSecInput = document.getElementById("cd-sec");
+  const cdStart = document.getElementById("cd-start");
+  const cdStop = document.getElementById("cd-stop");
+  const cdReset = document.getElementById("cd-reset");
+
+  function cdGetInputMs() {
+    const min = Math.max(0, Number(cdMinInput.value) || 0);
+    const sec = Math.max(0, Math.min(59, Number(cdSecInput.value) || 0));
+    return (min * 60 + sec) * 1000;
+  }
+
+  let cdRemainingMs = cdGetInputMs();
+  let cdEndAt = null;
+  let cdTimer = null;
+
+  function cdRender() {
+    const current = cdEndAt ? Math.max(cdEndAt - Date.now(), 0) : cdRemainingMs;
+    cdMain.textContent = formatMain(current);
+    cdSub.textContent = formatSub(current);
+    const isDone = current <= 0 && (cdEndAt !== null || cdRemainingMs <= 0);
+    cdMain.classList.toggle("done", isDone);
+    cdSub.classList.toggle("done", isDone);
+    return current;
+  }
+
+  cdRender();
+
+  cdStart.addEventListener("click", () => {
+    if (cdTimer) return;
+    if (cdRemainingMs <= 0) {
+      cdRemainingMs = cdGetInputMs();
+    }
+    if (cdRemainingMs <= 0) return;
+
+    cdMinInput.disabled = true;
+    cdSecInput.disabled = true;
+    cdMain.classList.remove("done");
+    cdSub.classList.remove("done");
+    cdEndAt = Date.now() + cdRemainingMs;
+    setCharacterState("running");
+
+    cdTimer = setInterval(() => {
+      const left = cdRender();
+      if (left <= 0) {
+        clearInterval(cdTimer);
+        cdTimer = null;
+        cdRemainingMs = 0;
+        cdEndAt = null;
+        setCharacterState("done");
+        playBeep();
+      }
+    }, 30);
+  });
+
+  cdStop.addEventListener("click", () => {
+    if (!cdTimer) return;
+    cdRemainingMs = Math.max(cdEndAt - Date.now(), 0);
+    cdEndAt = null;
+    clearInterval(cdTimer);
+    cdTimer = null;
+    setCharacterState(null);
+  });
+
+  cdReset.addEventListener("click", () => {
+    clearInterval(cdTimer);
+    cdTimer = null;
+    cdEndAt = null;
+    cdMinInput.disabled = false;
+    cdSecInput.disabled = false;
+    cdRemainingMs = cdGetInputMs();
+    cdRender();
+    setCharacterState(null);
+  });
+
+  cdMinInput.addEventListener("change", () => {
+    if (!cdTimer) {
+      cdRemainingMs = cdGetInputMs();
+      cdRender();
+    }
+  });
+
+  cdSecInput.addEventListener("change", () => {
+    if (!cdTimer) {
+      cdRemainingMs = cdGetInputMs();
+      cdRender();
+    }
+  });
+</script>
+</body>
+</html>
