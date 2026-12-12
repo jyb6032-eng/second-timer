@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리반 펫 키우기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: 큰 펫 무대(왼쪽) + 먹이 주기 패널(오른쪽), 좁으면 위아래로 쌓임. 달마다 --m(테마색)이 바뀜 */
+:root{
+  --bg:#F2F5F9; --surface:#FFFFFF; --ink:#2A2933; --muted:#6A6978; --line:#DCE1EA;
+  --m:#B5652E; --gold:#F5B82E;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#16171E; --surface:#21232D; --ink:#F1F0F6; --muted:#A4A3B4; --line:#353847; color-scheme:dark }}
+:root[data-theme="dark"]{ --bg:#16171E; --surface:#21232D; --ink:#F1F0F6; --muted:#A4A3B4; --line:#353847; color-scheme:dark }
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.app{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.eyebrow{margin:0 0 2px;color:var(--m);font-family:var(--display);font-size:1.15rem;letter-spacing:.02em}
+h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,4.4vw,3.6rem);line-height:1.05;text-wrap:balance}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tool{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:10px 18px;font-family:var(--display);font-size:1.05rem}
+.tool:hover{border-color:var(--m)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:16px;flex:1}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr)}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;min-height:clamp(340px,58vh,680px);
+  background:radial-gradient(120% 80% at 50% 10%, color-mix(in oklab,var(--m) 14%,var(--surface)), color-mix(in oklab,var(--m) 26%,var(--surface)));
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:6%}
+.ground{position:absolute;left:-10%;right:-10%;bottom:-38%;height:60%;border-radius:50%;
+  background:color-mix(in oklab,var(--m) 34%,var(--surface))}
+.pet{position:relative;z-index:2;background:none;border:0;padding:0;width:min(78%,500px);aspect-ratio:220/214;max-width:100%;border-radius:40px}
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+.stage-tag{position:absolute;z-index:3;left:20px;top:18px;margin:0;background:var(--surface);border-radius:999px;padding:6px 16px;font-family:var(--display);font-size:1.1rem;color:var(--m)}
+.bubble{position:absolute;z-index:4;top:7%;left:50%;transform:translateX(-50%);max-width:min(80%,420px);
+  background:var(--surface);color:var(--ink);border-radius:24px;padding:14px 22px;font-family:var(--display);font-size:clamp(1.2rem,2.2vw,1.7rem);text-align:center;
+  box-shadow:0 6px 0 color-mix(in oklab,var(--m) 30%,transparent)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-10px;border:10px solid transparent;border-top-color:var(--surface);border-bottom:0}
+
+.panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--surface);border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-family:var(--display);font-weight:400;font-size:1.35rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps li{text-align:center;border-radius:14px;padding:8px 4px;background:var(--bg);color:var(--muted);font-family:var(--display);font-size:1.05rem;line-height:1.2}
+.steps li small{display:block;font-family:var(--body);font-size:.78rem;font-variant-numeric:tabular-nums}
+.steps li.done{background:color-mix(in oklab,var(--m) 18%,var(--surface));color:var(--ink)}
+.steps li.now{background:var(--m);color:#fff}
+.bar{height:22px;border-radius:999px;background:var(--bg);overflow:hidden}
+.bar span{display:block;height:100%;width:0;border-radius:999px;background:var(--m);transition:width .6s ease}
+.ptext{margin:0;font-size:1.05rem}
+.ptext b{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--m)}
+
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.act{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;text-align:left;
+  background:color-mix(in oklab,var(--m) 9%,var(--surface));border:2px solid color-mix(in oklab,var(--m) 35%,var(--surface));border-radius:18px;padding:10px 14px;
+  font-family:var(--display);font-size:1.15rem;line-height:1.2;transition:transform .08s}
+.act:hover{border-color:var(--m)}
+.act:active{transform:scale(.97)}
+.act .pts{flex:none;background:var(--m);color:#fff;border-radius:999px;padding:3px 10px;font-size:1rem}
+.act kbd{position:absolute;top:4px;right:8px;font-family:var(--body);font-size:.68rem;color:var(--muted)}
+.act .lbl{min-width:0}
+.custom{display:flex;flex-wrap:wrap;gap:8px}
+.custom input{flex:1 1 220px;min-width:0}
+.custom select{width:auto;flex:none}
+.custom .save{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.feed-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.98rem;color:var(--muted)}
+.link{background:none;border:0;padding:4px 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+.loglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.loglist li{display:flex;gap:10px;align-items:baseline;font-size:1rem}
+.loglist time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem;flex:none}
+.loglist .lp{margin-left:auto;font-family:var(--display);color:var(--m);flex:none}
+.loglist .empty{color:var(--muted)}
+
+.food{position:fixed;z-index:50;left:0;top:0;font-size:46px;pointer-events:none;line-height:1}
+
+.overlay{position:fixed;inset:0;z-index:40;background:color-mix(in oklab,var(--ink) 45%,transparent);display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{position:relative;background:var(--surface);border-radius:28px;padding:24px;width:min(100%,620px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.sheet.wide{width:min(100%,1000px)}
+.sheet h2{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;text-wrap:balance}
+.sheet p{margin:0;line-height:1.6;font-size:1.05rem}
+.big{align-self:center;background:var(--m);color:#fff;border:0;border-radius:999px;padding:14px 32px;font-family:var(--display);font-size:1.3rem}
+.close{position:absolute;top:14px;right:14px;background:var(--bg);border:0;border-radius:999px;width:40px;height:40px;font-size:1.3rem}
+.celebrate .sheet{text-align:center;overflow:hidden}
+.celebrate .cpet{width:min(70%,320px);margin:0 auto;aspect-ratio:220/214}
+.celebrate .cpet svg{width:100%;height:100%}
+.confetti{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(720px) rotate(540deg)}}
+
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.acard{border-radius:20px;padding:10px 10px 12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.acard.cur{outline:3px solid var(--m)}
+.acard .ap{width:100%;aspect-ratio:220/214}
+.acard .ap svg{width:100%;height:100%}
+.acard b{font-family:var(--display);font-weight:400;font-size:1.15rem}
+.acard span{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.sil svg *{fill:color-mix(in oklab,var(--ink) 70%,var(--bg))!important;stroke:color-mix(in oklab,var(--ink) 70%,var(--bg))!important}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:var(--display);font-size:1.1rem}
+.field .hint{font-size:.9rem;color:var(--muted)}
+input[type=text],select,textarea{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box}
+textarea{min-height:180px;line-height:1.6;resize:vertical}
+.danger{background:none;border:2px solid #D9485F;color:#D9485F;border-radius:999px;padding:8px 18px;font-family:var(--display);font-size:1rem}
+.danger.armed{background:#D9485F;color:#fff}
+.save{background:var(--m);color:#fff;border:0;border-radius:999px;padding:10px 24px;font-family:var(--display);font-size:1.1rem}
+
+/* 펫 움직임 */
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(1.01,.99)}}
+.eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.wobble{animation:wobble 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-6deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+.twinkle{animation:tw 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.twinkle:nth-child(2){animation-delay:.6s}.twinkle:nth-child(3){animation-delay:1.2s}
+@keyframes tw{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+.jump{animation:jump .5s ease-out}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-28px)}}
+@media (prefers-reduced-motion: reduce){.bob,.eyes,.wobble,.twinkle,.jump,.confetti{animation:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <p class="eyebrow" id="eyebrow">10월의 친구</p>
+      <h1 id="petName">도톨이</h1>
+    </div>
+    <div class="tools">
+      <button class="tool" id="btnAlbum" type="button">펫 앨범</button>
+      <button class="tool" id="btnSettings" type="button">설정</button>
+      <button class="tool" id="btnFull" type="button">전체 화면</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="stage" aria-label="펫 무대">
+      <p class="stage-tag" id="stageTag">알</p>
+      <div class="bubble" id="bubble" hidden></div>
+      <div class="ground"></div>
+      <button class="pet" id="pet" type="button" aria-label="펫 쓰다듬기"></button>
+    </section>
+
+    <aside class="panel">
+      <div class="card">
+        <h2>얼마나 자랐을까?</h2>
+        <ol class="steps" id="steps"></ol>
+        <div class="bar"><span id="barFill"></span></div>
+        <p class="ptext" id="ptext"></p>
+      </div>
+
+      <div class="card">
+        <h2>먹이 주기</h2>
+        <div class="acts" id="acts"></div>
+        <form class="custom" id="customForm" autocomplete="off">
+          <label class="sr" for="customLabel">칭찬 내용 직접 쓰기</label>
+          <input type="text" id="customLabel" maxlength="30" placeholder="칭찬 내용을 직접 써요 (예: 급식을 골고루 먹었어요)">
+          <label class="sr" for="customPts">먹이 수</label>
+          <select id="customPts"><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="5">+5</option><option value="10">+10</option></select>
+          <button class="save" type="submit">먹이 주기</button>
+        </form>
+        <div class="feed-foot">
+          <span id="today">오늘 준 먹이 0개</span>
+          <button class="link" id="undo" type="button">방금 준 먹이 취소</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>오늘 기록</h2>
+        <ul class="loglist" id="log"></ul>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay celebrate" id="celebrate" hidden>
+  <div class="sheet">
+    <div class="cpet" id="cpet"></div>
+    <h2 id="cTitle"></h2>
+    <p id="cText"></p>
+    <button class="big" id="cClose" type="button">와, 축하해!</button>
+  </div>
+</div>
+
+<div class="overlay" id="albumBox" hidden>
+  <div class="sheet wide">
+    <button class="close" id="albumClose" type="button" aria-label="닫기">×</button>
+    <h2>우리반 펫 앨범</h2>
+    <p>달마다 새 친구가 알에서 태어나요. 아직 오지 않은 친구는 그림자로 보여요.</p>
+    <div class="row"><label><input type="checkbox" id="reveal"> 선생님만 보기: 다음 친구 모두 보기</label></div>
+    <div class="album" id="album"></div>
+  </div>
+</div>
+
+<div class="overlay" id="setBox" hidden>
+  <div class="sheet">
+    <button class="close" id="setClose" type="button" aria-label="닫기">×</button>
+    <h2>설정</h2>
+    <div class="field">
+      <label for="nameIn">이번 달 펫 이름</label>
+      <input type="text" id="nameIn" maxlength="10">
+      <span class="hint">아이들과 함께 지은 이름으로 바꿀 수 있어요. 비워 두면 원래 이름을 써요.</span>
+    </div>
+    <div class="field">
+      <label for="speedIn">자라는 빠르기</label>
+      <select id="speedIn">
+        <option value="fast">빠르게 (어른까지 먹이 40개)</option>
+        <option value="normal">보통 (어른까지 먹이 80개)</option>
+        <option value="slow">천천히 (어른까지 먹이 120개)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="actsIn">먹이 버튼</label>
+      <textarea id="actsIn" spellcheck="false"></textarea>
+      <span class="hint">한 줄에 하나씩 "칭찬 내용, 먹이 수"로 적어요. 최대 8개, 먹이 수는 1~10개예요.</span>
+    </div>
+    <div class="row"><label><input type="checkbox" id="soundIn"> 효과음 켜기</label></div>
+    <div class="row" style="justify-content:space-between">
+      <button class="danger" id="resetBtn" type="button">이번 달 기록 지우기</button>
+      <button class="save" id="saveBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const O = '#3A2E2B';
+const PETS = [
+  {name:'솜솜이', kind:'눈송이 곰',   body:'#EEF2F8', belly:'#FFFFFF', inner:'#F7B7C3', ear:'round',  acc:'scarf',     accC:'#E5484D', food:'🍯', theme:'#4C7FE0', line:'눈 오는 날엔 꼭 안아 줘!'},
+  {name:'콩닥이', kind:'하트 토끼',   body:'#FFD3DF', belly:'#FFF1F5', inner:'#FF9BB5', ear:'bunny',  acc:'heart',     accC:'#E5484D', food:'🥕', theme:'#E0507F', line:'너희 마음이 콩닥콩닥 느껴져!'},
+  {name:'쑥쑥이', kind:'새싹 요정',   body:'#BFE8A6', belly:'#E9F8DF', inner:'#9AD47C', ear:'sprout', acc:'droplet',   accC:'#4DA3FF', food:'💧', theme:'#2F9A4E', line:'새 학년, 나도 쑥쑥 자랄 거야!'},
+  {name:'봄봄이', kind:'벚꽃 고양이', body:'#FFE1C2', belly:'#FFF6EC', inner:'#FFB0C0', ear:'cat',    acc:'flower',    accC:'#FFB7CE', food:'🐟', theme:'#D9608C', line:'봄바람이 살랑살랑, 야옹!'},
+  {name:'룰루',   kind:'무지개 공룡', body:'#9BE3D0', belly:'#E6FAF4', inner:'#FFB547', ear:'spikes', acc:'balloon',   accC:'#A78BFA', food:'🍪', theme:'#139A88', line:'어린이날 축하해! 크앙!'},
+  {name:'딸랑이', kind:'딸기 햄스터', body:'#F6D2A2', belly:'#FFF4E3', inner:'#F7B7C3', ear:'round',  acc:'strawhat',  accC:'#F0484E', food:'🍓', theme:'#D63C44', line:'볼에 딸기 가득, 냠냠!'},
+  {name:'퐁당이', kind:'빗방울 개구리',body:'#8FD694', belly:'#E7F8E3', inner:'#8FD694', ear:'frog',   acc:'umbrella',  accC:'#4DA3FF', food:'🍉', theme:'#2C8C55', line:'비가 와도 개굴개굴 신나!'},
+  {name:'삐약이', kind:'해바라기 병아리',body:'#FFE066', belly:'#FFF6C7', inner:'#FFE066', ear:'tuft', acc:'sunflower', accC:'#FFC53D', food:'🌽', theme:'#C98500', line:'해님처럼 활짝 웃어 봐, 삐약!', beak:true},
+  {name:'보름이', kind:'달토끼',      body:'#F2F0FF', belly:'#FFFFFF', inner:'#C9B8FF', ear:'bunny',  acc:'moon',      accC:'#FFD43B', food:'🍡', theme:'#6E5BE0', line:'보름달처럼 마음이 동글동글!'},
+  {name:'도톨이', kind:'도토리 다람쥐',body:'#C98B5E', belly:'#F5DEC4', inner:'#E7A986', ear:'cat',    acc:'acorn',     accC:'#C27C3E', food:'🌰', theme:'#A85A26', line:'도토리 모으듯 칭찬을 모아 줘!', tail:'squirrel', tailC:'#B07447'},
+  {name:'단풍이', kind:'단풍 여우',   body:'#F08A3C', belly:'#FFF1E2', inner:'#FFF1E2', ear:'fox',    acc:'maple',     accC:'#E5484D', food:'🍠', theme:'#D9590F', line:'알록달록 단풍처럼 예쁜 우리 반!', tail:'fox'},
+  {name:'반짝이', kind:'별빛 사슴',   body:'#B98A62', belly:'#F3E2CF', inner:'#E9B9A0', ear:'antler', acc:'star',      accC:'#FFC53D', food:'🍪', theme:'#C0392B', line:'한 해 동안 정말 고마웠어, 반짝!'}
+];
+const STAGES = ['알','아기','어린이','어른'];
+const BASE = [0,10,40,80];
+const SPEED = {fast:.5, normal:1, slow:1.5};
+const LINES = ['고마워!','배가 불러, 헤헤.','오늘도 최고야!','너희가 있어서 행복해!','한 개 더 줄래?','쑥쑥 크는 중이야!','우리 반 짱!'];
+const DEFAULT_ACTS = [['숙제를 다 했어요',1],['정리 정돈 잘했어요',1],['바르게 앉았어요',1],['친구를 도왔어요',2],['조용히 집중했어요',1],['반 전체 칭찬',5]].map(([label,pts])=>({label,pts}));
+
+const KEY = 'class-pet-v1';
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s && s.months ? s : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = load() || {months:{}, acts:DEFAULT_ACTS, speed:'normal', sound:true};
+
+const now = new Date();
+const YEAR = now.getFullYear(), MONTH = now.getMonth()+1;
+const mkey = (y,m)=>`${y}-${String(m).padStart(2,'0')}`;
+const KEYNOW = mkey(YEAR, MONTH);
+const pet = PETS[MONTH-1];
+S.months[KEYNOW] = S.months[KEYNOW] || {points:0, log:[], name:''};
+const md = ()=>S.months[KEYNOW];
+const nameOf = ()=> md().name || pet.name;
+const th = ()=> BASE.map(b=>Math.round(b*SPEED[S.speed||'normal']));
+const stageOf = (pts)=>{ const t=th(); let s=0; t.forEach((v,i)=>{ if(pts>=v) s=i; }); return s; };
+
+// 한국어 조사
+function batchim(w){ const c=w.charCodeAt(w.length-1); if(c<0xAC00||c>0xD7A3) return 0; return (c-0xAC00)%28; }
+const iga = w => w + (batchim(w)?'이':'가');
+const euro = w => { const b=batchim(w); return w + (b && b!==8 ? '으로':'로'); };
+
+// ---------- 그림 ----------
+function starPath(r1,r2,n=5){ let d=''; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=Math.PI/n*i-Math.PI/2; d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1); } return d+'Z'; }
+function mirror(svg){ return `<g transform="translate(200 0) scale(-1 1)">${svg}</g>`; }
+
+function ears(p,W){
+  switch(p.ear){
+    case 'round': { const e=`<circle cx="58" cy="76" r="20" fill="${p.body}" ${W}/><circle cx="58" cy="76" r="9" fill="${p.inner}"/>`; return e+mirror(e); }
+    case 'bunny': { const e=`<g transform="rotate(-12 76 66)"><ellipse cx="76" cy="40" rx="15" ry="40" fill="${p.body}" ${W}/><ellipse cx="76" cy="42" rx="6" ry="27" fill="${p.inner}"/></g>`; return e+mirror(e); }
+    case 'cat': { const e=`<path d="M48 94 L58 40 L94 68 Z" fill="${p.body}" ${W}/><path d="M58 82 L62 56 L82 70 Z" fill="${p.inner}"/>`; return e+mirror(e); }
+    case 'fox': { const e=`<path d="M42 98 L52 26 L96 66 Z" fill="${p.body}" ${W}/><path d="M55 84 L58 46 L82 68 Z" fill="${p.inner}"/>`; return e+mirror(e); }
+    case 'antler': { const e=`<path d="M80 70 L68 30 M72 46 L54 38 M69 36 L78 20" stroke="#7A4E2F" stroke-width="8" stroke-linecap="round" fill="none"/><ellipse cx="54" cy="86" rx="17" ry="9" transform="rotate(-30 54 86)" fill="${p.body}" ${W}/>`; return e+mirror(e); }
+    case 'sprout': return `<path d="M100 70 Q100 50 100 36" stroke="#3E8E41" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M100 42 Q82 22 66 34 Q80 50 100 42Z" fill="#6CC56F" ${W}/><path d="M100 38 Q118 14 136 26 Q122 46 100 38Z" fill="#6CC56F" ${W}/>`;
+    case 'frog': { const e=`<circle cx="70" cy="68" r="22" fill="${p.body}" ${W}/>`; return e+mirror(e); }
+    case 'tuft': return `<path d="M90 70 Q84 46 98 50 Q96 36 110 44 Q118 54 108 70" fill="${p.body}" ${W}/>`;
+    case 'spikes': return `<path d="M68 74 L76 46 L92 66Z M90 66 L100 34 L112 66Z M110 66 L126 46 L132 74Z" fill="${p.inner}" ${W}/>`;
+  }
+  return '';
+}
+
+function accessory(p,W){
+  const c=p.accC;
+  switch(p.acc){
+    case 'scarf': return `<path d="M44 142 Q100 168 156 142 L154 156 Q100 182 46 156Z" fill="${c}" ${W}/><path d="M122 162 L126 194 L142 190 L140 158Z" fill="${c}" ${W}/>`;
+    case 'heart': return `<g transform="translate(168 120) rotate(12)"><path d="M0 8 C0 -4 -17 -6 -17 7 C-17 17 -5 23 0 30 C5 23 17 17 17 7 C17 -6 0 -4 0 8Z" fill="${c}" ${W}/></g>`;
+    case 'flower': return `<g transform="translate(140 72)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-11" rx="8" ry="11" transform="rotate(${a})" fill="${c}" stroke="${O}" stroke-width="3"/>`).join('')}<circle r="7" fill="#FFD43B" stroke="${O}" stroke-width="3"/></g>`;
+    case 'balloon': return `<path d="M162 130 Q182 100 178 64" stroke="${O}" stroke-width="2.5" fill="none"/><ellipse cx="180" cy="40" rx="19" ry="23" fill="${c}" ${W}/><path d="M175 63 L185 63 L180 69Z" fill="${c}" stroke="${O}" stroke-width="2"/><ellipse cx="173" cy="31" rx="5" ry="8" fill="#FFFFFF" opacity=".5"/>`;
+    case 'strawhat': return `<path d="M60 82 Q100 18 140 82 Q100 94 60 82Z" fill="${c}" ${W}/>${[[84,66],[100,56],[116,66],[92,78],[108,78],[100,68]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.5" ry="3.5" fill="#FFF3B0"/>`).join('')}<path d="M84 46 L100 52 L116 46 L110 58 L90 58Z" fill="#4CAF50" ${W}/>`;
+    case 'acorn': return `<g transform="translate(168 122)"><ellipse cx="0" cy="10" rx="12" ry="14" fill="${c}" ${W}/><path d="M-15 4 Q0 -14 15 4 Z" fill="#6B4226" ${W}/><path d="M0 -8 L3 -15" stroke="${O}" stroke-width="3" stroke-linecap="round"/></g>`;
+    case 'maple': return `<g transform="translate(136 64) rotate(-15)"><path d="M0 12 L0 26" stroke="${O}" stroke-width="3"/><path d="M0 -20 L6 -8 L18 -11 L12 1 L20 7 L7 9 L5 20 L0 13 L-5 20 L-7 9 L-20 7 L-12 1 L-18 -11 L-6 -8Z" fill="${c}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/></g>`;
+    case 'moon': return `<g transform="translate(156 44) rotate(20)"><path d="M0 -20 A20 20 0 1 0 0 20 A14 14 0 1 1 0 -20Z" fill="${c}" ${W}/></g><g transform="translate(184 74)"><path d="${starPath(7,3)}" fill="${c}"/></g>`;
+    case 'star': return `<g transform="translate(168 122) rotate(-10)"><path d="${starPath(19,8)}" fill="${c}" ${W}/></g>`;
+    case 'sunflower': return `<g transform="translate(138 64)">${Array.from({length:10},(_,i)=>`<ellipse cx="0" cy="-13" rx="5.5" ry="10" transform="rotate(${i*36})" fill="${c}" stroke="${O}" stroke-width="2.5"/>`).join('')}<circle r="9" fill="#8A5A3B" stroke="${O}" stroke-width="3"/></g>`;
+    case 'droplet': return `<g transform="translate(150 48)"><path d="M0 -18 Q16 2 0 13 Q-16 2 0 -18Z" fill="${c}" ${W}/><ellipse cx="-4" cy="2" rx="3" ry="5" fill="#FFFFFF" opacity=".6"/></g>`;
+    case 'umbrella': return `<path d="M168 150 L168 36" stroke="${O}" stroke-width="4"/><path d="M168 150 Q168 160 159 158" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M126 42 Q168 -8 210 42 Q199 34 189 42 Q178 34 168 42 Q157 34 147 42 Q136 34 126 42Z" fill="${c}" ${W}/>`;
+  }
+  return '';
+}
+
+function eggSVG(p, cracked){
+  const W=`stroke="${O}" stroke-width="4" stroke-linejoin="round"`;
+  return `<svg viewBox="-10 -14 220 214" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="100" cy="186" rx="52" ry="8" fill="${O}" opacity=".12"/>
+    <g class="wobble"><ellipse cx="100" cy="116" rx="54" ry="68" fill="${p.belly}" ${W}/>
+    <circle cx="78" cy="96" r="11" fill="${p.theme}" opacity=".55"/><circle cx="120" cy="82" r="7" fill="${p.theme}" opacity=".55"/>
+    <circle cx="124" cy="132" r="13" fill="${p.theme}" opacity=".55"/><circle cx="82" cy="150" r="8" fill="${p.theme}" opacity=".55"/>
+    ${cracked?`<path d="M54 112 L68 102 L80 116 L94 102 L106 116 L120 102 L134 114 L146 106" stroke="${O}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`:''}
+    </g></svg>`;
+}
+
+function petSVG(p, stage, mood, cracked){
+  if(stage===0) return eggSVG(p, cracked);
+  const W=`stroke="${O}" stroke-width="4" stroke-linejoin="round"`;
+  let back='';
+  if(p.tail==='squirrel') back+=`<path d="M146 168 Q208 160 198 100 Q190 50 146 66 Q174 86 162 112 Q152 136 146 168Z" fill="${p.tailC}" ${W}/>`;
+  if(p.tail==='fox') back+=`<path d="M146 170 Q208 176 200 110 Q186 142 154 144Z" fill="${p.body}" ${W}/><path d="M200 110 Q204 132 192 148 Q188 130 200 110Z" fill="#FFF7EE" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+  back+=ears(p,W);
+  back+=`<ellipse cx="76" cy="176" rx="18" ry="10" fill="${p.body}" ${W}/><ellipse cx="124" cy="176" rx="18" ry="10" fill="${p.body}" ${W}/>`;
+  back+=`<ellipse cx="40" cy="132" rx="11" ry="17" transform="rotate(24 40 132)" fill="${p.body}" ${W}/><ellipse cx="160" cy="132" rx="11" ry="17" transform="rotate(-24 160 132)" fill="${p.body}" ${W}/>`;
+  const body=`<ellipse cx="100" cy="122" rx="62" ry="56" fill="${p.body}" ${W}/><ellipse cx="100" cy="140" rx="38" ry="30" fill="${p.belly}"/>`;
+  const ey = p.ear==='frog' ? [[70,62],[130,62]] : [[80,110],[120,110]];
+  const eyes = mood==='happy'
+    ? ey.map(([x,y])=>`<path d="M${x-8} ${y+2} Q${x} ${y-8} ${x+8} ${y+2}" stroke="${O}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`).join('')
+    : `<g class="eyes">${ey.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${O}"/><circle cx="${x+2.5}" cy="${y-3}" r="2.8" fill="#FFFFFF"/>`).join('')}</g>`;
+  const cheeks=`<ellipse cx="66" cy="128" rx="10" ry="6" fill="#FF8FA3" opacity=".55"/><ellipse cx="134" cy="128" rx="10" ry="6" fill="#FF8FA3" opacity=".55"/>`;
+  let mouth;
+  if(p.beak) mouth=`<path d="M90 120 L110 120 L100 133Z" fill="#F59F1B" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+  else mouth=`<ellipse cx="100" cy="121" rx="5.5" ry="4" fill="${O}"/>` + (mood==='happy'
+    ? `<path d="M89 127 Q100 145 111 127Z" fill="#D9485F" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`
+    : `<path d="M92 128 Q100 135 108 128" stroke="${O}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+  const acc = stage>=2 ? accessory(p,W) : '';
+  const cy = p.acc==='strawhat' ? -28 : (p.ear==='sprout' ? -26 : 0);
+  const crown = stage===3 ? `<path transform="translate(0 ${cy})" d="M80 68 L82 44 L92 56 L100 38 L108 56 L118 44 L120 68Z" fill="#FFC53D" ${W}/>` : '';
+  const sc = [0,.66,.84,1][stage];
+  const spark = stage===3 ? `<g>${[[14,40],[192,96],[24,128]].map(([x,y])=>`<path class="twinkle" transform="translate(${x} ${y})" d="${starPath(9,3,4)}" fill="#FFC53D"/>`).join('')}</g>` : '';
+  return `<svg viewBox="-10 -14 220 214" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="100" cy="186" rx="${60*sc}" ry="${8*sc}" fill="${O}" opacity=".12"/>
+    <g class="bob"><g transform="translate(100 186) scale(${sc}) translate(-100 -186)">${back}${body}${eyes}${cheeks}${mouth}${acc}${crown}</g></g>${spark}</svg>`;
+}
+
+// ---------- 화면 ----------
+const $ = id => document.getElementById(id);
+let mood='normal', moodTimer=0, bubbleTimer=0;
+
+function renderPet(){
+  const pts=md().points, st=stageOf(pts);
+  $('pet').innerHTML = petSVG(pet, st, mood, st===0 && pts >= th()[1]/2);
+}
+function render(){
+  document.documentElement.style.setProperty('--m', pet.theme);
+  $('eyebrow').textContent = `${MONTH}월의 친구 · ${pet.kind}`;
+  $('petName').textContent = nameOf();
+  const pts=md().points, st=stageOf(pts), t=th();
+  $('stageTag').textContent = st===0 ? '알 속에서 기다리는 중' : `${STAGES[st]} ${nameOf()}`;
+  $('steps').innerHTML = STAGES.map((n,i)=>`<li class="${i<st?'done':i===st?'now':''}">${n}<small>${i===0?'시작':'먹이 '+t[i]+'개'}</small></li>`).join('');
+  if(st<3){
+    const pct=(pts-t[st])/(t[st+1]-t[st])*100;
+    $('barFill').style.width = Math.max(3,pct)+'%';
+    const left=t[st+1]-pts;
+    $('ptext').innerHTML = st===0
+      ? `먹이 <b>${left}개</b>를 더 모으면 알에서 깨어나요.`
+      : `<b>${STAGES[st+1]}</b>${st+1===3?'이':'가'} 되려면 먹이 <b>${left}개</b>가 더 필요해요.`;
+  } else {
+    $('barFill').style.width='100%';
+    $('ptext').innerHTML = `다 컸어요! 이번 달 모은 먹이 <b>${pts}개</b>`;
+  }
+  $('acts').innerHTML = S.acts.map((a,i)=>`<button class="act" type="button" data-i="${i}"><span class="lbl">${esc(a.label)}</span><span class="pts">+${a.pts}</span><kbd>${i+1}</kbd></button>`).join('');
+  const today = new Date().toDateString();
+  const tl = md().log.filter(e=>new Date(e.t).toDateString()===today);
+  $('today').textContent = `오늘 준 먹이 ${tl.reduce((s,e)=>s+e.pts,0)}개`;
+  $('undo').hidden = !md().log.length;
+  $('log').innerHTML = tl.length
+    ? tl.slice().reverse().map(e=>{ const d=new Date(e.t); return `<li><time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><span>${esc(e.label)}</span><span class="lp">+${e.pts}</span></li>`; }).join('')
+    : `<li class="empty">아직 오늘 준 먹이가 없어요. 칭찬할 일이 생기면 먹이 버튼을 눌러 주세요.</li>`;
+  renderPet();
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function say(text){
+  const b=$('bubble'); b.textContent=text; b.hidden=false;
+  clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>b.hidden=true, 2800);
+}
+function setMood(m, ms=1400){ mood=m; renderPet(); clearTimeout(moodTimer); moodTimer=setTimeout(()=>{ mood='normal'; renderPet(); }, ms); }
+function jump(){ const el=$('pet'); el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump'); }
+
+// 효과음
+let ac=null;
+function beep(freqs){
+  if(!S.sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{ const o=ac.createOscillator(), g=ac.createGain(); const t0=ac.currentTime+i*.09;
+      o.type='triangle'; o.frequency.setValueAtTime(f,t0); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.18,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+.22);
+      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0+.25); });
+  }catch(e){}
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fly(fromEl, done){
+  if(reduce){ done(); return; }
+  const r=fromEl.getBoundingClientRect(), t=$('pet').getBoundingClientRect();
+  const x0=r.left+r.width/2-23, y0=r.top+r.height/2-23, x1=t.left+t.width/2-23, y1=t.top+t.height*.55-23;
+  const e=document.createElement('div'); e.className='food'; e.textContent=pet.food; document.body.appendChild(e);
+  const a=e.animate([
+    {transform:`translate(${x0}px,${y0}px) scale(.8)`},
+    {transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-140}px) scale(1.25)`, offset:.5},
+    {transform:`translate(${x1}px,${y1}px) scale(.4)`, opacity:.3}
+  ],{duration:650, easing:'ease-in-out'});
+  a.onfinish=()=>{ e.remove(); done(); };
+}
+
+function feed(i, btn){
+  const a=S.acts[i]; if(!a) return;
+  give(a, btn);
+}
+function give(a, btn){
+  const before=stageOf(md().points);
+  md().points+=a.pts; md().log.push({t:Date.now(), label:a.label, pts:a.pts}); save();
+  beep([660]);
+  fly(btn||$('acts'), ()=>{
+    render(); jump(); setMood('happy');
+    const after=stageOf(md().points);
+    say(`${a.label}! ${LINES[Math.floor(Math.random()*LINES.length)]}`);
+    beep([880,1175]);
+    if(after>before) setTimeout(()=>celebrate(after), 700);
+  });
+}
+
+function celebrate(st){
+  const n=nameOf();
+  $('cpet').innerHTML = petSVG(pet, st, 'happy');
+  $('cTitle').textContent = st===1 ? `알에서 ${iga(n)} 태어났어요!` : `${iga(n)} ${euro(STAGES[st])} 자랐어요!`;
+  $('cText').textContent = st===3 ? `우리 반이 모은 칭찬 먹이 덕분에 다 컸어요. ${pet.line}` : st===2 ? `이제 ${pet.kind}다운 멋진 물건도 생겼어요. 계속 칭찬을 모아 볼까요?` : pet.line;
+  const box=$('celebrate'), sheet=box.querySelector('.sheet');
+  sheet.querySelectorAll('.confetti').forEach(c=>c.remove());
+  if(!reduce){ const cols=[pet.theme,pet.accC,'#FFC53D','#FF8FA3','#4DA3FF'];
+    for(let k=0;k<36;k++){ const c=document.createElement('i'); c.className='confetti';
+      c.style.left=Math.random()*100+'%'; c.style.background=cols[k%cols.length]; c.style.animationDelay=(Math.random()*.8)+'s'; sheet.appendChild(c); } }
+  box.hidden=false; beep([523,659,784,1047]);
+  $('cClose').focus();
+}
+$('cClose').onclick=()=>{ $('celebrate').hidden=true; };
+
+// 새 달 환영
+if(!md().log.length && !md().welcomed){
+  md().welcomed=true; save();
+  setTimeout(()=>{
+    $('cpet').innerHTML = eggSVG(pet,false);
+    $('cTitle').textContent = `${MONTH}월의 새 친구가 찾아왔어요!`;
+    $('cText').textContent = `알 속에 누가 숨어 있을까요? 칭찬 먹이 ${th()[1]}개를 모으면 알에서 깨어나요.`;
+    $('cClose').textContent='좋아, 시작하자!';
+    $('celebrate').hidden=false;
+    $('cClose').addEventListener('click',()=>{ $('cClose').textContent='와, 축하해!'; },{once:true});
+  }, 300);
+}
+
+$('acts').addEventListener('click', e=>{ const b=e.target.closest('.act'); if(b) feed(+b.dataset.i, b); });
+$('customForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const inp=$('customLabel'), label=inp.value.trim();
+  if(!label){ inp.focus(); say('칭찬 내용을 먼저 써 주세요.'); return; }
+  give({label, pts:parseInt($('customPts').value,10)||1}, e.submitter||$('customForm'));
+  inp.value=''; inp.blur();
+});
+$('pet').onclick=()=>{ jump(); beep([740]);
+  const st=stageOf(md().points);
+  say(st===0 ? '똑똑, 누가 숨어 있을까?' : Math.random()<.4 ? pet.line : LINES[Math.floor(Math.random()*LINES.length)]);
+  if(st>0) setMood('happy',1000);
+};
+$('undo').onclick=()=>{ const l=md().log.pop(); if(!l) return; md().points=Math.max(0,md().points-l.pts); save(); render(); say(`"${l.label}" 먹이를 취소했어요.`); };
+document.addEventListener('keydown', e=>{
+  if(e.target.matches('input,textarea,select') || !$('setBox').hidden || !$('albumBox').hidden) { if(e.key==='Escape'){ $('setBox').hidden=true; $('albumBox').hidden=true; } return; }
+  if(e.key==='Escape'){ $('celebrate').hidden=true; return; }
+  const n=parseInt(e.key,10); if(n>=1 && n<=S.acts.length){ const b=document.querySelector(`.act[data-i="${n-1}"]`); feed(n-1,b); }
+});
+$('btnFull').onclick=()=>{ try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} };
+
+// 앨범
+function renderAlbum(){
+  const rev=$('reveal').checked;
+  $('album').innerHTML = PETS.map((p,i)=>{
+    const m=i+1, d=S.months[mkey(YEAR,m)], pts=d?d.points:0;
+    const future = m>MONTH, cur=m===MONTH;
+    const st = future ? 3 : stageOf(pts);
+    const nm = (d&&d.name)||p.name;
+    const hide = future && !rev;
+    const info = future ? (hide?'곧 만나요':'아직 오지 않았어요') : (d&&d.points ? `${STAGES[st]} · 먹이 ${pts}개` : (cur?'알 속에서 기다리는 중':'만나지 못했어요'));
+    const art = petSVG(p, (future || !(d&&d.points) && !cur) ? 3 : st, 'normal', false);
+    return `<div class="acard ${cur?'cur':''}"><div class="ap ${hide||(!future&&!cur&&!(d&&d.points))?'sil':''}">${art}</div><b>${m}월 · ${hide?'?':esc(nm)}</b><span>${hide?'누구일까?':esc(p.kind)}</span><span>${info}</span></div>`;
+  }).join('');
+}
+$('btnAlbum').onclick=()=>{ renderAlbum(); $('albumBox').hidden=false; $('albumClose').focus(); };
+$('albumClose').onclick=()=>{ $('albumBox').hidden=true; };
+$('reveal').onchange=renderAlbum;
+
+// 설정
+let armed=false;
+$('btnSettings').onclick=()=>{
+  $('nameIn').value=md().name||''; $('nameIn').placeholder=pet.name;
+  $('speedIn').value=S.speed||'normal'; $('soundIn').checked=!!S.sound;
+  $('actsIn').value=S.acts.map(a=>`${a.label}, ${a.pts}`).join('\n');
+  armed=false; $('resetBtn').classList.remove('armed'); $('resetBtn').textContent='이번 달 기록 지우기';
+  $('setBox').hidden=false; $('nameIn').focus();
+};
+$('setClose').onclick=()=>{ $('setBox').hidden=true; };
+$('saveBtn').onclick=()=>{
+  md().name=$('nameIn').value.trim(); S.speed=$('speedIn').value; S.sound=$('soundIn').checked;
+  const acts=$('actsIn').value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{
+    const m=l.match(/^(.*?)[,，]\s*(\d+)\s*$/); const label=(m?m[1]:l).trim(); let pts=m?parseInt(m[2],10):1; pts=Math.min(10,Math.max(1,pts||1)); return {label,pts}; }).filter(a=>a.label);
+  S.acts = acts.length ? acts : DEFAULT_ACTS;
+  save(); render(); $('setBox').hidden=true; say('설정을 저장했어요.');
+};
+$('resetBtn').onclick=()=>{
+  if(!armed){ armed=true; $('resetBtn').classList.add('armed'); $('resetBtn').textContent='한 번 더 누르면 지워져요'; return; }
+  S.months[KEYNOW]={points:0, log:[], name:md().name, welcomed:true}; save(); render(); $('setBox').hidden=true; say('알부터 다시 시작해요!');
+};
+
+render();
+</script>
+
+</body>
+</html>
